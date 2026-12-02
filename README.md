@@ -1,8 +1,12 @@
-#  Lane Detection
+# EXP-6 EDGE DETECTION
+---
+```
+Name : JANANI S
+reg no : 212224230103
+```
+## Aim
 
-##  Aim
-
-To implement a basic lane detection pipeline using OpenCV by completing missing code segments at specified locations.
+To implement a basic edge detection pipeline using OpenCV by completing missing code segments at specified locations.
 
 ---
 
@@ -13,12 +17,13 @@ To implement a basic lane detection pipeline using OpenCV by completing missing 
 * Practice writing code in guided sections
 
 **Important Instruction:**
-👉 Write code **ONLY in places marked as `# Your Code Here`**
+
+👉 Write code **ONLY in places marked as `# Your Code Here`**  
 👉 Do NOT modify any other part of the code
 
 ---
 
-##  Software Used
+## Software Used
 
 * Anaconda – Python 3.7
 * Jupyter Notebook / VS Code
@@ -28,11 +33,11 @@ To implement a basic lane detection pipeline using OpenCV by completing missing 
 
 ---
 
-##  Algorithm & Explanation
+## Algorithm & Explanation
 
 ---
 
-###  Step 1: Import Libraries
+### Step 1: Import Libraries
 
 ```python
 import cv2
@@ -42,60 +47,81 @@ import matplotlib.pyplot as plt
 
 ---
 
-###  Step 2: Read the Image
+### Step 2: Read the Image
 
 ```python
-# Read the image using OpenCV
 
-###
-# Your Code Here
-###
+image = cv2.imread('Qn_7_.jpg')
 ```
 
 ---
 
-###  Step 3: Convert to Grayscale
+### Step 3: Convert to Grayscale
 
 ```python
-# Convert to grayscale.
 
-###
-# Your Code Here
-###
+
+gray_image = cv2.cvtColor(image, cv2.COLOR_BGR2GRAY)
 ```
 
 ---
 
-###  Step 4: Display Images
+### Step 4: Display Images
 
 ```python
 plt.figure(figsize=(10,5))
 
-###
-# Your Code Here
-###
+plt.subplot(1, 2, 1)
+plt.imshow(cv2.cvtColor(image, cv2.COLOR_BGR2RGB))
+plt.title("Original Image")
+plt.axis("off")
+
+plt.subplot(1, 2, 2)
+plt.imshow(gray_image, cmap="gray")
+plt.title("Grayscale Image")
+plt.axis("off")
+
+plt.show()
 ```
 
 ---
 
-###  Step 5: Thresholding
+### Step 5: Thresholding
 
 ```python
-# Apply thresholding
 
-threshold = 
-###
-# Your Code Here
-###
+threshold = cv2.threshold(
+    gray_image,
+    127,
+    255,
+    cv2.THRESH_BINARY
+)[1]
+
+plt.imshow(threshold, cmap="gray")
+plt.title("Thresholded Image")
+plt.axis("off")
+plt.show()
 ```
 
 ---
 
-###  Step 6: Region of Interest (ROI)
+### Step 6: Region of Interest (ROI)
 
 ```python
 # ROI masking already provided
-# (Do not modify)
+height, width = threshold.shape
+
+# Define a broad polygonal region of interest
+roi_vertices = np.array([[
+    (0, height),
+    (0, int(height * 0.45)),
+    (width, int(height * 0.45)),
+    (width, height)
+]], dtype=np.int32)
+
+roi_mask = np.zeros_like(threshold)
+cv2.fillPoly(roi_mask, roi_vertices, 255)
+roi_image = cv2.bitwise_and(threshold, roi_mask)
 ```
 
 ---
@@ -103,62 +129,121 @@ threshold =
 ### Step 7: Edge Detection (Canny)
 
 ```python
-# Perform Edge Detection
 
-###
-# Your Code Here
-###
+edges = cv2.Canny(
+    gray_image,
+    50,
+    150
+)
+
+plt.imshow(edges, cmap="gray")
+plt.title("Canny Edge Detection")
+plt.axis("off")
+plt.show()
 ```
 
 ---
 
-###  Step 8: Gaussian Blur
+### Step 8: Gaussian Blur
 
 ```python
-# Apply Gaussian Blur
 
-###
-# Your Code Here
-###
+blurred = cv2.GaussianBlur(
+    edges,
+    (5, 5),
+    0
+)
+
+plt.imshow(blurred, cmap="gray")
+plt.title("Smoothed Image")
+plt.axis("off")
+plt.show()
 ```
 
 ---
 
-###  Step 9: Hough Transform
+### Step 9: Hough Transform
 
 ```python
-# Detect lines using Hough Transform
 
-###
-# Your Code Here
-###
+
+lines = cv2.HoughLinesP(
+    blurred,
+    1,
+    np.pi / 180,
+    threshold=100,
+    minLineLength=50,
+    maxLineGap=10
+)
 ```
 
 ---
 
-### Step 10: Lane Detection Logic
+### Step 10: Edge Detection Logic
 
 ```python
 # Already implemented
-# (Do not modify)
+# Step 5: Detect lines using HoughLinesP
+lines = cv2.HoughLinesP(
+    edges,
+    1,
+    np.pi / 180,
+    100,
+    minLineLength=50,
+    maxLineGap=10
+)
+# Step 6: Using a for loop, draw the lines on the original image using the detected coordinates
+# The lines variable contains the endpoints of the detected lines
+if lines is not None:
+    print(lines.shape)
+    print(lines[:5])
+    for line in lines:
+        x1, y1, x2, y2 = line
+        cv2.line(image, (x1, y1), (x2, y2), (0, 255, 0), 2)
+# Display the result of Hough Transform (Image with lines)
+plt.imshow(cv2.cvtColor(image, cv2.COLOR_BGR2RGB))  # Image with lines drawn
+plt.title("Result of Hough Transform")
+plt.axis('off')
+
 ```
 
 ---
 
-##  Expected Output
+## Expected Output
+### Original image
+<img width="656" height="532" alt="Screenshot 2026-12-02 154037" src="https://github.com/user-attachments/assets/c28bcad7-6da6-40ae-b49f-022eb9b8955a" />
 
-* Original image
-* Grayscale image
-* Thresholded image
-* ROI masked image
-* Edge detected image
-* Smoothed image
-* Detected lines
-* Final lane detection output
+
+
+  
+### Grayscale image
+<img width="653" height="557" alt="Screenshot 2026-12-02 154044" src="https://github.com/user-attachments/assets/13db2914-b972-405f-84fa-80d38e92ad00" />
+
+### Thresholded image
+
+<img width="562" height="510" alt="Screenshot 2026-12-02 154052" src="https://github.com/user-attachments/assets/3355bca9-76f5-4edf-a253-df418a896dbb" />
+
+
+### Edge detected image
+
+<img width="570" height="503" alt="Screenshot 2026-12-02 154059" src="https://github.com/user-attachments/assets/1ba778c6-04de-4154-a103-e0499f985539" />
+
+
+### Smoothed image
+
+<img width="582" height="511" alt="Screenshot 2026-12-02 154104" src="https://github.com/user-attachments/assets/f86b6ca1-3c68-4851-b3ea-1b4323ba8e19" />
+
+
+
+### Final edge detection output
+
+<img width="665" height="657" alt="Screenshot 2026-12-02 154114" src="https://github.com/user-attachments/assets/6b56a30c-9a32-491b-b528-b64d53d270e7" />
+
+
 
 ---
 
-##  Instructions
+## Instructions
 
 * Fill ONLY in `# Your Code Here` sections
 * Do NOT change existing code
@@ -169,11 +254,6 @@ threshold =
 
 ## Result
 
-Thus, the lane detection pipeline is successfully implemented by completing the missing code sections. The system detects and highlights lane lines effectively.
+Thus, the edge detection pipeline is successfully implemented by completing the missing code sections. The system detects and highlights edges and lines effectively.
 
 ---
-
-##  Developed By
-
-* **Name:** ____________________________
-* **Register No:** ______________________
